@@ -9,7 +9,9 @@
     "demo": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm typecheck && pnpm test"
+    "check": "pnpm typecheck && pnpm test",
+    "web:dev": "node scripts/prepare-web.mjs && vite --config web/vite.config.ts",
+    "web:build": "node scripts/prepare-web.mjs && vite build --config web/vite.config.ts"
   },
   "dependencies": {
     "@blockies/adapters": "link:../adapters",
@@ -22,6 +24,7 @@
     "@types/node": "24.10.1",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "vite": "8.4.4"
   }
 }

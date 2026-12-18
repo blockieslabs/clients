@@ -34,6 +34,19 @@ prints the committed generation/state, and renders the committed snapshot to SVG
 Options: `--world`, `--step`, `--wasm`, `--principal`, `--roles a,b`, `--endpoint blockie.port`,
 `--out file.svg`, `--json`.
 
+## Browser demo
+
+`web/` is a thin Vite client over the web-target WASM core, the A4 renderer registry and the A3
+policy editor:
+
+```sh
+# build web bindings in core first: wasm-bindgen --target web --out-dir pkg-web ...
+pnpm web:dev        # or pnpm web:build -> web/dist
+```
+
+It submits a press event to the demo World, renders each committed generation to SVG, and lets you
+edit `policy.roles` JSON through `editPolicy` (validated, then reloads the core handle).
+
 ## Commands
 
 ```sh

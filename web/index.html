@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blockies — Midnight Auction Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Blockies <span>Midnight Auction</span></h1>
+        <p>Thin browser client over the Rust WASM core, A4 renderers and A3 policy editor.</p>
+      </header>
+      <section class="workspace">
+        <div class="panel stage">
+          <div class="toolbar">
+            <button id="press" type="button">Submit press event</button>
+            <button id="reset" type="button" class="secondary">Reset</button>
+            <span id="status" role="status">loading…</span>
+          </div>
+          <div id="stats" class="stats"></div>
+          <div id="stage" class="stage-frame" aria-label="Rendered committed generation"></div>
+        </div>
+        <div class="panel policy">
+          <h2>Policy editor</h2>
+          <p class="hint">Edit World <code>policy.roles</code> JSON, validate, then reload the core.</p>
+          <textarea id="policy" spellcheck="false" rows="16"></textarea>
+          <div class="toolbar">
+            <button id="apply-policy" type="button">Validate &amp; apply</button>
+          </div>
+          <pre id="policy-issues" class="issues"></pre>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
