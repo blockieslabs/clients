@@ -25,3 +25,26 @@ button.secondary { background: #334155; }
 textarea { width: 100%; background: #060a12; color: #e2e8f0; border: 1px solid #1f2b44; border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; resize: vertical; }
 .issues { margin: 10px 0 0; padding: 8px 10px; min-height: 40px; background: #060a12; border: 1px solid #1f2b44; border-radius: 8px; color: #fca5a5; font-size: 12px; white-space: pre-wrap; }
 .issues.ok { color: #86efac; }
+
+.policy-summary { color: #93c5fd; font-size: 12px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.roles { display: flex; flex-direction: column; gap: 10px; }
+.role-card { background: #0b1220; border: 1px solid #1f2b44; border-radius: 10px; padding: 10px; }
+.role-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.role-head h3 { margin: 0; font-size: 14px; color: #e2e8f0; }
+.role-head button, .grant-row button { background: #334155; padding: 5px 9px; font-size: 12px; }
+.grant-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px dashed #1f2b44; font-size: 12px; }
+.grant-row:first-of-type { border-top: 0; }
+.verb { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.verb-deliver { background: #1d4ed8; color: #dbeafe; }
+.verb-read { background: #065f46; color: #d1fae5; }
+.verb-mutate { background: #92400e; color: #fef3c7; }
+.verb-run { background: #6b21a8; color: #f3e8ff; }
+.scope-text { color: #94a3b8; flex: 1; }
+.grant-form { margin-top: 8px; padding-top: 8px; border-top: 1px solid #1f2b44; display: flex; flex-direction: column; gap: 6px; }
+.grant-form .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.grant-form select, .add-role input { background: #060a12; color: #e2e8f0; border: 1px solid #1f2b44; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.targets { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #cbd5e1; font-size: 12px; }
+.targets label { display: inline-flex; align-items: center; gap: 4px; }
+.targets .muted { color: #64748b; }
+.add-role { display: flex; gap: 8px; margin-top: 12px; }
+.add-role input { flex: 1; }

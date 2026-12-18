@@ -24,10 +24,12 @@
         </div>
         <div class="panel policy">
           <h2>Policy editor</h2>
-          <p class="hint">Edit World <code>policy.roles</code> JSON, validate, then reload the core.</p>
-          <textarea id="policy" spellcheck="false" rows="16"></textarea>
-          <div class="toolbar">
-            <button id="apply-policy" type="button">Validate &amp; apply</button>
+          <p class="hint">Roles and grants in <code>world.policy</code>. Each edit is validated against the World before the core reloads.</p>
+          <div id="policy-summary" class="policy-summary"></div>
+          <div id="roles" class="roles"></div>
+          <div class="add-role">
+            <input id="new-role-id" placeholder="new role id" autocomplete="off" />
+            <button id="add-role" type="button">Add role</button>
           </div>
           <pre id="policy-issues" class="issues"></pre>
         </div>
