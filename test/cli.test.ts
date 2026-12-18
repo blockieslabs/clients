@@ -8,6 +8,7 @@ const wasmCandidates = [
   process.env.BLOCKIES_WASM_JS,
   resolve("..", "core", "pkg", "blockies_wasm.js"),
   resolve("core", "pkg", "blockies_wasm.js"),
+  resolve("deps", "core", "pkg", "blockies_wasm.js"),
 ].filter((candidate): candidate is string => Boolean(candidate));
 const wasmPath = wasmCandidates.find((candidate) => existsSync(candidate));
 const available = wasmPath !== undefined;
