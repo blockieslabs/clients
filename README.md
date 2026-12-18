@@ -44,8 +44,11 @@ policy editor:
 pnpm web:dev        # or pnpm web:build -> web/dist
 ```
 
-It submits a press event to the demo World, renders each committed generation to SVG, and lets you
-edit `policy.roles` JSON through `editPolicy` (validated, then reloads the core handle).
+It submits press events to the demo World (button or `Cmd/Ctrl+Enter`), renders each committed
+generation to SVG, shows generation/run stats, a recent-events log, the committed snapshot JSON and
+lets you edit `policy.roles` and grant scopes through `editPolicy` (validated against the World,
+then reloads the core handle). The layout is responsive and keyboard accessible; pure UI model
+helpers in `web/model.ts` (status badges, bounded history, stats, role validation) are unit tested.
 
 ## Commands
 

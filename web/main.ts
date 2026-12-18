@@ -8,6 +8,17 @@ import {
   type Verb,
 } from "@blockies/host/policy-editor";
 import worldFixture from "../fixtures/demo-world.json" with { type: "json" };
+import {
+  errorBadge,
+  historyEntryForOutcome,
+  outcomeBadge,
+  prettySnapshot,
+  pushHistory,
+  roleIdError,
+  snapshotStats,
+  type HistoryEntry,
+  type StatusBadge,
+} from "./model.ts";
 
 type Json = any;
 
@@ -33,11 +44,14 @@ const byId = <T extends HTMLElement>(id: string): T => {
 
 const pressButton = byId<HTMLButtonElement>("press");
 const resetButton = byId<HTMLButtonElement>("reset");
+const clearHistoryButton = byId<HTMLButtonElement>("clear-history");
 const addRoleButton = byId<HTMLButtonElement>("add-role");
 const newRoleInput = byId<HTMLInputElement>("new-role-id");
-const statusEl = byId<HTMLSpanElement>("status");
+const statusEl = byId<HTMLDivElement>("status");
 const statsEl = byId<HTMLDivElement>("stats");
 const stageEl = byId<HTMLDivElement>("stage");
+const historyEl = byId<HTMLOListElement>("history");
+const snapshotJsonEl = byId<HTMLPreElement>("snapshot-json");
 const rolesEl = byId<HTMLDivElement>("roles");
 const policySummaryEl = byId<HTMLDivElement>("policy-summary");
 const issuesEl = byId<HTMLPreElement>("policy-issues");
@@ -45,7 +59,21 @@ const issuesEl = byId<HTMLPreElement>("policy-issues");
 let wasm: WasmWebModule | null = null;
 let handle: BrowserHandle | null = null;
 let currentWorld: Json = structuredClone(worldFixture);
+let history: HistoryEntry[] = [];
+let busy = false;
 const registry = new RendererRegistry();
+
+function setStatus(badge: StatusBadge): void {
+  statusEl.textContent = badge.text;
+  statusEl.dataset.tone = badge.tone;
+}
+
+function setBusy(next: boolean): void {
+  busy = next;
+  pressButton.disabled = next || !handle;
+  resetButton.disabled = next || !handle;
+  pressButton.setAttribute("aria-busy", String(next));
+}
 
 function buildHandle(): void {
   if (!wasm) return;
@@ -126,12 +154,14 @@ function buildGrantForm(roleId: string, world: Json): HTMLElement {
   const form = el("div", { className: "grant-form" });
   const targets = listPolicyTargets(world);
   const verbSelect = el("select");
+  verbSelect.setAttribute("aria-label", `Grant verb for ${roleId}`);
   for (const verb of VERBS) {
     const option = el("option", { text: verb });
     option.value = verb;
     verbSelect.append(option);
   }
   const kindSelect = el("select");
+  kindSelect.setAttribute("aria-label", `Grant scope kind for ${roleId}`);
   for (const kind of ["world", "entities", "endpoints"]) {
     const option = el("option", { text: kind });
     option.value = kind;
@@ -201,7 +231,7 @@ function buildGrantForm(roleId: string, world: Json): HTMLElement {
 function renderPolicyEditor(): void {
   const policy = currentWorld.policy ?? { roles: [] };
   const summary = summarizePolicy(policy);
-  policySummaryEl.textContent = `${summary.roles} roles · ${summary.grants} grants · deliver ${summary.byVerb.deliver} · read ${summary.byVerb.read} · mutate ${summary.byVerb.mutate} · run ${summary.byVerb.run}`;
+  policySummaryEl.textContent = `${summary.roles} roles · ${summary.grants} grants · deliver ${summary.byVerb.deliver ?? 0} · read ${summary.byVerb.read ?? 0} · mutate ${summary.byVerb.mutate ?? 0} · run ${summary.byVerb.run ?? 0}`;
   rolesEl.replaceChildren();
   const roles: Json[] = Array.isArray(policy.roles) ? policy.roles : [];
   if (roles.length === 0) {
@@ -244,48 +274,104 @@ function renderPolicyEditor(): void {
   }
 }
 
+function renderHistory(): void {
+  historyEl.replaceChildren();
+  if (history.length === 0) {
+    historyEl.append(
+      el("li", {
+        className: "history-empty",
+        text: "No events yet. Submit a press event to commit generation 1.",
+      }),
+    );
+    return;
+  }
+  for (const entry of history) {
+    const item = el("li", { className: `history-item tone-${entry.tone}` });
+    const dot = el("span", { className: "history-dot" });
+    const copy = el("span", { className: "history-copy" }, [
+      el("span", { className: "history-label", text: entry.label }),
+      el("span", { className: "history-detail", text: entry.detail }),
+    ]);
+    const gen = el("span", {
+      className: "history-gen",
+      text: entry.generation === null ? "no gen" : `gen ${entry.generation}`,
+    });
+    item.append(dot, copy, gen);
+    historyEl.append(item);
+  }
+}
+
+function renderStats(snapshot: Json, generation: number): void {
+  statsEl.replaceChildren(
+    ...snapshotStats(snapshot, generation).map((stat) => {
+      const card = el("div", { className: "stat" });
+      card.append(
+        el("div", { className: "label", text: stat.label }),
+        el("div", { className: "value", text: stat.value }),
+      );
+      return card;
+    }),
+  );
+}
+
 function render(): void {
   if (!handle) return;
   const snapshot = JSON.parse(handle.snapshot()) as Json;
   const generation = handle.generation();
   const scene = composeScene(snapshot, { view: { id: "web" }, registry, generation });
-  stageEl.innerHTML = renderSceneToSvg(scene, 300, 110);
-  const run = snapshot.runs?.R1;
-  statsEl.innerHTML = [
-    ["generation", generation],
-    ["run status", run?.status ?? "—"],
-    ["run state", run?.state ?? "—"],
-  ]
-    .map(
-      ([label, value]) =>
-        `<div class="stat"><div class="label">${label}</div><div class="value">${String(value)}</div></div>`,
-    )
-    .join("");
+  stageEl.innerHTML = renderSceneToSvg(scene, 360, 140);
+  renderStats(snapshot, generation);
+  snapshotJsonEl.textContent = prettySnapshot(snapshot);
   renderPolicyEditor();
+  setBusy(busy);
 }
 
 async function submitPress(): Promise<void> {
-  if (!handle) return;
-  pressButton.disabled = true;
+  if (!handle || busy) return;
+  setBusy(true);
+  const label = "press → host.work · operator";
   try {
+    const generation = handle.generation();
     const outcome = JSON.parse(
       handle.submit_event(
-        JSON.stringify({ id: "web-1", endpoint: { blockie: "host", port: "work" }, payload: {} }),
+        JSON.stringify({
+          id: `web-${generation + 1}`,
+          endpoint: { blockie: "host", port: "work" },
+          payload: {},
+        }),
         JSON.stringify(["operator"]),
         false,
       ),
     ) as Json;
     handle.take_outbox();
-    statusEl.textContent =
-      outcome.status === "committed"
-        ? `committed generation ${outcome.generation}`
-        : `${outcome.status}: ${outcome.diagnostics?.[0]?.message ?? ""}`;
+    setStatus(outcomeBadge(outcome));
+    history = pushHistory(history, historyEntryForOutcome(label, outcome));
+    renderHistory();
     render();
   } catch (error) {
-    statusEl.textContent = `error: ${error instanceof Error ? error.message : String(error)}`;
+    const message = error instanceof Error ? error.message : String(error);
+    setStatus(errorBadge(message));
+    history = pushHistory(history, {
+      label,
+      detail: message,
+      generation: null,
+      tone: "error",
+    });
+    renderHistory();
   } finally {
-    pressButton.disabled = false;
+    setBusy(false);
   }
+}
+
+function resetWorld(): void {
+  if (!handle || busy) return;
+  currentWorld = structuredClone(worldFixture);
+  history = [];
+  showIssues("", true);
+  buildHandle();
+  render();
+  renderHistory();
+  setStatus({ text: "reset to initial World", tone: "neutral" });
 }
 
 async function start(): Promise<void> {
@@ -296,30 +382,47 @@ async function start(): Promise<void> {
     wasm = module;
     buildHandle();
     renderPolicyEditor();
+    renderHistory();
     render();
-    statusEl.textContent = "ready";
+    setStatus({ text: "ready", tone: "neutral" });
   } catch (error) {
-    statusEl.textContent = `failed to load core: ${error instanceof Error ? error.message : String(error)}`;
+    const message = error instanceof Error ? error.message : String(error);
+    setStatus(errorBadge(`failed to load core · ${message}`));
+    pressButton.disabled = true;
+    resetButton.disabled = true;
     console.error(error);
   }
 }
 
 pressButton.addEventListener("click", () => void submitPress());
-resetButton.addEventListener("click", () => {
-  currentWorld = structuredClone(worldFixture);
-  showIssues("", true);
-  buildHandle();
-  render();
-  statusEl.textContent = "reset";
+resetButton.addEventListener("click", () => resetWorld());
+clearHistoryButton.addEventListener("click", () => {
+  history = [];
+  renderHistory();
+});
+newRoleInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") addRoleButton.click();
 });
 addRoleButton.addEventListener("click", () => {
   const id = newRoleInput.value.trim();
-  if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(id)) {
-    showIssues("role id must be 1-128 characters", false);
+  const validation = roleIdError(id);
+  if (validation) {
+    showIssues(validation, false);
+    return;
+  }
+  const roles: Json[] = Array.isArray(currentWorld.policy?.roles) ? currentWorld.policy.roles : [];
+  if (roles.some((role) => role.id === id)) {
+    showIssues(`role ${id} already exists`, false);
     return;
   }
   if (applyPolicyCommands([{ op: "add_role", role: { id, grants: [] } }])) {
     newRoleInput.value = "";
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+    event.preventDefault();
+    void submitPress();
   }
 });
 

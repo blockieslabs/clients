@@ -3,36 +3,83 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Blockies — Midnight Auction Demo</title>
+    <title>Blockies — Live World Demo</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main>
-      <header>
-        <h1>Blockies <span>Midnight Auction</span></h1>
-        <p>Thin browser client over the Rust WASM core, A4 renderers and A3 policy editor.</p>
-      </header>
-      <section class="workspace">
-        <div class="panel stage">
-          <div class="toolbar">
-            <button id="press" type="button">Submit press event</button>
-            <button id="reset" type="button" class="secondary">Reset</button>
-            <span id="status" role="status">loading…</span>
-          </div>
-          <div id="stats" class="stats"></div>
-          <div id="stage" class="stage-frame" aria-label="Rendered committed generation"></div>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Blockies · A5 client</p>
+          <h1>Live <span>World</span></h1>
+          <p class="subtitle">
+            Thin browser client over the Rust WASM core, A4 renderers and A3 policy editor.
+          </p>
         </div>
-        <div class="panel policy">
-          <h2>Policy editor</h2>
-          <p class="hint">Roles and grants in <code>world.policy</code>. Each edit is validated against the World before the core reloads.</p>
+        <div id="status" class="status" role="status" aria-live="polite" data-tone="neutral">
+          loading…
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="column">
+          <section class="panel stage-panel" aria-labelledby="stage-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="stage-heading">Committed generation</h2>
+                <p class="hint">Every event commits one generation; the stage renders the committed snapshot.</p>
+              </div>
+              <div class="toolbar">
+                <button id="press" type="button" disabled>
+                  Submit press event <kbd>⌘/Ctrl ↵</kbd>
+                </button>
+                <button id="reset" type="button" class="secondary" disabled>Reset</button>
+              </div>
+            </div>
+            <div id="stats" class="stats"></div>
+            <div id="stage" class="stage-frame" aria-label="Rendered committed generation"></div>
+            <details class="snapshot">
+              <summary>Committed snapshot JSON</summary>
+              <pre id="snapshot-json" class="snapshot-json"></pre>
+            </details>
+          </section>
+
+          <section class="panel history-panel" aria-labelledby="history-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="history-heading">Recent events</h2>
+                <p class="hint">Latest outcomes from this session, newest first.</p>
+              </div>
+              <button id="clear-history" type="button" class="secondary small">Clear log</button>
+            </div>
+            <ol id="history" class="history" aria-live="polite"></ol>
+          </section>
+        </div>
+
+        <section class="panel policy" aria-labelledby="policy-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="policy-heading">Policy editor</h2>
+              <p class="hint">
+                Roles and grants in <code>world.policy</code>. Each edit is validated against the
+                World before the core reloads.
+              </p>
+            </div>
+          </div>
           <div id="policy-summary" class="policy-summary"></div>
           <div id="roles" class="roles"></div>
           <div class="add-role">
-            <input id="new-role-id" placeholder="new role id" autocomplete="off" />
+            <input
+              id="new-role-id"
+              placeholder="new role id"
+              aria-label="New role id"
+              autocomplete="off"
+              spellcheck="false"
+            />
             <button id="add-role" type="button">Add role</button>
           </div>
-          <pre id="policy-issues" class="issues"></pre>
-        </div>
+          <pre id="policy-issues" class="issues" aria-live="polite"></pre>
+        </section>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>
