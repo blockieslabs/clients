@@ -9,7 +9,7 @@
     "demo": "tsx src/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm typecheck && pnpm test",
+    "check": "node scripts/prepare-web.mjs && pnpm typecheck && pnpm test",
     "web:dev": "node scripts/prepare-web.mjs && vite --config web/vite.config.ts",
     "web:build": "node scripts/prepare-web.mjs && vite build --config web/vite.config.ts"
   },

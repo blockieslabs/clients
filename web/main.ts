@@ -8,6 +8,7 @@ import {
   type Verb,
 } from "@blockies/host/policy-editor";
 import worldFixture from "../fixtures/demo-world.json" with { type: "json" };
+import wasmInit, { WorldHandle } from "./generated/blockies/blockies_wasm.js";
 import {
   errorBadge,
   historyEntryForOutcome,
@@ -21,11 +22,6 @@ import {
 } from "./model.ts";
 
 type Json = any;
-
-interface WasmWebModule {
-  default(): Promise<unknown>;
-  WorldHandle: { load(document_json: string): BrowserHandle };
-}
 
 interface BrowserHandle {
   generation(): number;
@@ -56,7 +52,6 @@ const rolesEl = byId<HTMLDivElement>("roles");
 const policySummaryEl = byId<HTMLDivElement>("policy-summary");
 const issuesEl = byId<HTMLPreElement>("policy-issues");
 
-let wasm: WasmWebModule | null = null;
 let handle: BrowserHandle | null = null;
 let currentWorld: Json = structuredClone(worldFixture);
 let history: HistoryEntry[] = [];
@@ -76,9 +71,8 @@ function setBusy(next: boolean): void {
 }
 
 function buildHandle(): void {
-  if (!wasm) return;
   handle?.free?.();
-  handle = wasm.WorldHandle.load(JSON.stringify(currentWorld));
+  handle = WorldHandle.load(JSON.stringify(currentWorld));
   handle.register_step("proc.counter", (snapshotJson: string) => {
     const snapshot = JSON.parse(snapshotJson) as Json;
     return JSON.stringify({
@@ -376,10 +370,7 @@ function resetWorld(): void {
 
 async function start(): Promise<void> {
   try {
-    const wasmUrl = "/blockies/blockies_wasm.js";
-    const module = (await import(/* @vite-ignore */ wasmUrl)) as WasmWebModule;
-    await module.default();
-    wasm = module;
+    await wasmInit();
     buildHandle();
     renderPolicyEditor();
     renderHistory();
