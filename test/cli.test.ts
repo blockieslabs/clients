@@ -34,6 +34,7 @@ describe("CLI argument parsing", () => {
       endpoint: "host.work",
       json: true,
     });
+    expect(parseArgs(["--", "--roles", "operator"])).toEqual({ roles: ["operator"] });
     expect(() => parseArgs(["--wasm"])).toThrow(/missing value/);
     expect(() => parseArgs(["--bogus"])).toThrow(/unknown argument/);
   });

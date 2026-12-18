@@ -136,6 +136,8 @@ export function parseArgs(argv: readonly string[]): CliOptions {
       return value;
     };
     switch (arg) {
+      case "--":
+        break;
       case "--world":
         options.world = next();
         break;
