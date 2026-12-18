@@ -1,0 +1,27 @@
+{
+  "name": "@blockies/clients",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "description": "Blockies A5 thin clients: runnable CLI demo over host, adapters, render and core WASM",
+  "scripts": {
+    "demo": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@blockies/adapters": "link:../adapters",
+    "@blockies/host": "link:../host",
+    "@blockies/render": "link:../render",
+    "effect": "4.2.1",
+    "quickjs-emscripten": "0.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

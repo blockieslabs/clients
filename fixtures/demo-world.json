@@ -1,0 +1,104 @@
+{
+  "protocol": "blockies/0.1",
+  "id": "world_cli_demo",
+  "frame": { "id": "frame_main", "space": "2d" },
+  "policy": {
+    "roles": [
+      { "id": "operator", "grants": [{ "verb": "deliver", "scope": { "world": true } }] }
+    ]
+  },
+  "definitions": {
+    "published": { "blueprints": [], "processes": [], "composites": [] },
+    "embedded": {
+      "blueprints": [
+        {
+          "id": "bp.button",
+          "version": "1.0.0",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "appearance": {
+            "geometry": { "kind": "rect", "width": 120, "height": 32 },
+            "renderer": {
+              "id": "renderer.button",
+              "version": "1.0.0",
+              "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          },
+          "state": { "type": { "kind": "primitive", "name": "integer" }, "initial": 0 },
+          "config": {
+            "type": {
+              "kind": "record",
+              "properties": { "label": { "kind": "primitive", "name": "string" } },
+              "additional_properties": false
+            },
+            "defaults": { "label": "Press me" }
+          },
+          "ports": [
+            {
+              "id": "work",
+              "direction": "in",
+              "kind": "event",
+              "type": { "kind": "record", "properties": {}, "additional_properties": false },
+              "claimable": true
+            },
+            {
+              "id": "count",
+              "direction": "out",
+              "kind": "value",
+              "type": { "kind": "primitive", "name": "integer" },
+              "producer": "process"
+            }
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "id": "proc.counter",
+          "version": "1.0.0",
+          "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "stateType": { "kind": "primitive", "name": "integer" },
+          "host": { "claims": ["work"], "reads": [], "publishes": ["count"], "emits": [] },
+          "step": {
+            "runtime": "quickjs/1",
+            "module": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "export": "step"
+          },
+          "wake": [{ "reason": "inbox" }]
+        }
+      ],
+      "composites": []
+    }
+  },
+  "blockies": {
+    "host": {
+      "id": "host",
+      "blueprint": {
+        "id": "bp.button",
+        "version": "1.0.0",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "config": { "label": "Press me" },
+      "state": 0
+    }
+  },
+  "composites": {},
+  "placements": {
+    "host": { "transform": { "translate": [20, 20], "scale": 1 } }
+  },
+  "connections": [],
+  "runs": {
+    "R1": {
+      "id": "R1",
+      "host": "host",
+      "definition": {
+        "id": "proc.counter",
+        "version": "1.0.0",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "status": "waiting",
+      "wait": { "reason": "inbox" },
+      "ack": "unacknowledged",
+      "state": 0,
+      "inbox": []
+    }
+  }
+}

@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  clients:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: blockieslabs/docs
+          path: deps/docs
+      - uses: actions/checkout@v4
+        with:
+          repository: blockieslabs/core
+          path: deps/core
+      - uses: actions/checkout@v4
+        with:
+          repository: blockieslabs/host
+          path: deps/host
+      - uses: actions/checkout@v4
+        with:
+          repository: blockieslabs/adapters
+          path: deps/adapters
+      - uses: actions/checkout@v4
+        with:
+          repository: blockieslabs/render
+          path: deps/render
+      - name: Link sibling repositories
+        run: |
+          ln -s "$GITHUB_WORKSPACE/deps/host" "$GITHUB_WORKSPACE/../host"
+          ln -s "$GITHUB_WORKSPACE/deps/adapters" "$GITHUB_WORKSPACE/../adapters"
+          ln -s "$GITHUB_WORKSPACE/deps/render" "$GITHUB_WORKSPACE/../render"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build core WASM bindings
+        working-directory: deps/core
+        env:
+          BLOCKIES_DOCS: ${{ github.workspace }}/deps/docs
+        run: |
+          wasm-bindgen --version || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          cargo build -p blockies-wasm --target wasm32-unknown-unknown --release
+          mkdir -p pkg
+          wasm-bindgen --target nodejs --out-dir pkg target/wasm32-unknown-unknown/release/blockies_wasm.wasm
+          printf '{"type":"commonjs"}\n' > pkg/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
