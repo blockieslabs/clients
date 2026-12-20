@@ -16,6 +16,21 @@ if (!source) {
   console.error("cannot locate pkg-web (set BLOCKIES_WASM_WEB_DIR or build core web bindings)");
   process.exit(1);
 }
+const docsCandidates = [
+  process.env.BLOCKIES_DOCS,
+  resolve(root, "..", "docs"),
+  resolve(root, "deps", "docs"),
+  resolve(root, "docs"),
+]
+  .filter(Boolean)
+  .map((dir) => join(dir, "schema/examples/auction-midnight.json"));
+const auctionSource = docsCandidates.find((candidate) => existsSync(candidate));
+if (!auctionSource) {
+  console.error(
+    "cannot locate docs/schema/examples/auction-midnight.json (set BLOCKIES_DOCS or check out docs)",
+  );
+  process.exit(1);
+}
 const target = resolve(root, "web", "generated", "blockies");
 // The bindings are imported as a source module by Vite so dev transforms and build hashing
 // process the wasm asset; Vite rejects ES-module imports of files under public/.
@@ -25,5 +40,5 @@ mkdirSync(target, { recursive: true });
 for (const file of ["blockies_wasm.js", "blockies_wasm_bg.wasm", "blockies_wasm.d.ts"]) {
   cpSync(join(source, file), join(target, file));
 }
-// wasm-bindgen emits a self-referencing d.ts comment; keep the generated module local.
-console.log(`prepared web wasm from ${source} -> web/generated/blockies`);
+cpSync(auctionSource, resolve(root, "web", "generated", "auction-midnight.json"));
+console.log(`prepared web wasm from ${source} and auction fixture from ${auctionSource}`);

@@ -36,19 +36,31 @@ Options: `--world`, `--step`, `--wasm`, `--principal`, `--roles a,b`, `--endpoin
 
 ## Browser demo
 
-`web/` is a thin Vite client over the web-target WASM core, the A4 renderer registry and the A3
-policy editor:
+`web/` is a Vite client over the web-target WASM core, the A4 renderer registry, A3 host views
+and the policy editor. It runs the **Midnight Auction** fixture from docs
+(`schema/examples/auction-midnight.json`) through browser step callbacks for `auction.proc.lot`,
+`auction.proc.pay`, and `auction.proc.captain`:
 
 ```sh
 # build web bindings in core first: wasm-bindgen --target web --out-dir pkg-web ...
 pnpm web:dev        # or pnpm web:build -> web/dist
 ```
 
-It submits press events to the demo World (button or `Cmd/Ctrl+Enter`), renders each committed
-generation to SVG, shows generation/run stats, a recent-events log, the committed snapshot JSON and
-lets you edit `policy.roles` and grant scopes through `editPolicy` (validated against the World,
-then reloads the core handle). The layout is responsive and keyboard accessible; pure UI model
-helpers in `web/model.ts` (status badges, bounded history, stats, role validation) are unit tested.
+The demo supports:
+
+- placing bids as `bidder` (or switching to `audience` to see authority rejection)
+- Captain tick dispatch through the public lot alias as `auctioneer`
+- payment charge -> `payment.authorize` outbox request -> Approve/Decline completion -> resend for
+  duplicate suppression
+- switching between the Full World operator lens and the Public lens (`auctionDesk` only, with
+  policy, runs and lot internals redacted through `projectView`)
+- visual editing of `policy.roles` and grants through `editPolicy`, preserving live state and
+  reloading the core handle at the current generation
+- responsive layout, event log, visible snapshot JSON, and keyboard submission (`Cmd/Ctrl+Enter`).
+
+The layout is keyboard accessible; pure auction step callbacks in `web/auction-steps.ts` and UI
+model helpers in `web/model.ts` are unit tested. `prepare-web.mjs` copies the wasm bindings and
+auction fixture into ignored `web/generated/` before typecheck/build/dev.
 
 ## Commands
 

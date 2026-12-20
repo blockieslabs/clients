@@ -23,6 +23,10 @@ describe("web client model", () => {
         diagnostics: [{ message: "no grant for bid" }],
       }),
     ).toEqual({ text: "rejected · no grant for bid", tone: "warn" });
+    expect(outcomeBadge({ status: "duplicate_ignored", generation: 2 })).toEqual({
+      text: "duplicate ignored · generation 2",
+      tone: "warn",
+    });
     expect(errorBadge("boom")).toEqual({ text: "error · boom", tone: "error" });
   });
 
@@ -40,20 +44,33 @@ describe("web client model", () => {
     expect(history.at(-1)?.label).toBe("event-3");
   });
 
-  it("summarises the demo snapshot and validates role ids", () => {
+  it("summarises the auction snapshot and validates role ids", () => {
     const snapshot = {
-      runs: { R1: { status: "waiting", state: 2 } },
-      blockies: { host: {} },
-      policy: { roles: [{ id: "operator" }] },
+      runs: {
+        R_lot42: { state: { highBid: 120, status: "open", bids: 1, lastBidStatus: "accepted" } },
+        R_lot43: { state: { highBid: 0, status: "open", bids: 0 } },
+        R_pay: { state: 2 },
+      },
+      blockies: { lot42: {}, lot43: {}, auctionBrain: {} },
     };
     expect(snapshotStats(snapshot, 2)).toEqual([
       { label: "generation", value: "2" },
-      { label: "run status", value: "waiting" },
-      { label: "run state", value: "2" },
-      { label: "blockies", value: "1" },
-      { label: "roles", value: "1" },
+      { label: "lot 42 (bid · status)", value: "120 · open" },
+      { label: "lot 42 bids", value: "1" },
+      { label: "lot 42 last bid", value: "accepted" },
+      { label: "lot 43 (bid · status)", value: "0 · open" },
+      { label: "payment steps", value: "2" },
+      { label: "visible blockies", value: "3" },
     ]);
-    expect(snapshotStats({}, 0).map((stat) => stat.value)).toEqual(["0", "—", "—", "0", "0"]);
+    expect(snapshotStats({}, 0).map((stat) => stat.value)).toEqual([
+      "0",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "0",
+    ]);
     expect(roleIdError("operator")).toBeNull();
     expect(roleIdError(""));
     expect(roleIdError("bad role")).toMatch(/1-128/);

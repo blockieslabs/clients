@@ -35,6 +35,10 @@ export function outcomeBadge(outcome: Json): StatusBadge {
   if (status === "rejected") {
     return { text: detail ? `rejected · ${detail}` : "rejected", tone: "warn" };
   }
+  if (status === "duplicate_ignored" || status === "discarded_terminal") {
+    const label = status === "duplicate_ignored" ? "duplicate ignored" : "discarded";
+    return { text: `${label} · generation ${String(outcome.generation ?? "?")}`, tone: "warn" };
+  }
   return { text: detail ? `${status} · ${detail}` : status, tone: "error" };
 }
 
@@ -61,15 +65,20 @@ export function pushHistory(
 }
 
 export function snapshotStats(snapshot: Json, generation: number): Stat[] {
-  const run = snapshot?.runs?.R1;
-  const blockies = Object.keys(snapshot?.blockies ?? {}).length;
-  const roles = Array.isArray(snapshot?.policy?.roles) ? snapshot.policy.roles.length : 0;
+  const lot42 = snapshot?.runs?.R_lot42?.state;
+  const lot43 = snapshot?.runs?.R_lot43?.state;
+  const pay = snapshot?.runs?.R_pay?.state;
+  const visibleBlockies = Object.keys(snapshot?.blockies ?? {}).length;
+  const lotValue = (state: Json): string =>
+    state ? `${String(state.highBid ?? 0)} · ${String(state.status ?? "?")}` : "—";
   return [
     { label: "generation", value: String(generation) },
-    { label: "run status", value: String(run?.status ?? "—") },
-    { label: "run state", value: String(run?.state ?? "—") },
-    { label: "blockies", value: String(blockies) },
-    { label: "roles", value: String(roles) },
+    { label: "lot 42 (bid · status)", value: lotValue(lot42) },
+    { label: "lot 42 bids", value: lot42 ? String(lot42.bids ?? 0) : "—" },
+    { label: "lot 42 last bid", value: lot42 ? String(lot42.lastBidStatus ?? "—") : "—" },
+    { label: "lot 43 (bid · status)", value: lotValue(lot43) },
+    { label: "payment steps", value: pay === undefined ? "—" : String(pay) },
+    { label: "visible blockies", value: String(visibleBlockies) },
   ];
 }
 
